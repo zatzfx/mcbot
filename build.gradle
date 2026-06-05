@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+}
+
+group 'me.creepermaxcz.mc-bots'
+version '1.3.0'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+    maven { url 'https://repo.opencollab.dev/maven-releases/' }
+    maven { url 'https://repo.opencollab.dev/maven-snapshots/' }
+}
+
+dependencies {
+    // MCProtocolLib - Java + Bedrock (via Geyser) protocol
+    implementation 'org.geysermc.mcprotocollib:protocol:1.21.7-1'
+
+    // Microsoft/MSA authentication for online mode
+    implementation 'net.raphimc:MinecraftAuth:4.1.0'
+    implementation 'net.lenni0451.commons:httpclient:1.1.2'
+
+    // Adventure text serializer
+    implementation 'net.kyori:adventure-text-serializer-gson:4.24.0'
+
+    // CLI parsing
+    implementation 'commons-cli:commons-cli:1.9.0'
+
+    // Terminal colors
+    implementation 'com.diogonunes:JColor:5.5.1'
+
+    // DNS SRV lookup
+    implementation 'dnsjava:dnsjava:3.5.3'
+
+    // Logging (suppress noisy SLF4J warnings)
+    implementation 'org.slf4j:slf4j-nop:2.0.17'
+
+    // JLine terminal input
+    implementation 'org.jline:jline:3.30.4'
+
+    // JetBrains annotations (Nullable etc.)
+    implementation 'org.jetbrains:annotations:24.1.0'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'me.creepermaxcz.mcbots.Main'
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+    from {
+        configurations.runtimeClasspath.filter{ it.exists() }.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
