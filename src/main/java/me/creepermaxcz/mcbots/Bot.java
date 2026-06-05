@@ -108,7 +108,6 @@ public class Bot extends Thread {
                     Log.info(nickname + " disconnected");
 
                     if (!manualDisconnecting) {
-                        // Extract disconnect reason safely
                         String rawReason = event.getReason() != null ? event.getReason().toString() : "Unknown";
                         Pattern pattern = Pattern.compile("content=\"(.*?)\"");
                         Matcher matcher = pattern.matcher(rawReason);
@@ -141,19 +140,10 @@ public class Bot extends Thread {
 
     public void sendChat(String text) {
         if (text.startsWith("/")) {
-            // Send as command
             client.send(new ServerboundChatCommandPacket(text.substring(1)));
         } else {
-            // Send chat message — compatible with 1.19.1+ signed chat protocol
-            // salt=0 and null signature works for offline/cracked servers
-            client.send(new ServerboundChatPacket(
-                    text,
-                    Instant.now().toEpochMilli(),
-                    0L,
-                    null,
-                    0,
-                    new BitSet()
-            ));
+            // Fix: ServerboundChatPacket di 1.21.7-1 hanya butuh (String message)
+            client.send(new ServerboundChatPacket(text));
         }
     }
 
@@ -194,14 +184,12 @@ public class Bot extends Thread {
         return connected;
     }
 
-    /**
-     * Anti-AFK: swing main hand + rotate yaw slightly.
-     */
     public void antiAfk() {
         if (!connected) return;
         client.send(new ServerboundSwingPacket(Hand.MAIN_HAND));
         antiAfkYaw = (antiAfkYaw + 5f) % 360f;
-        client.send(new ServerboundMovePlayerRotPacket(true, antiAfkYaw, 0f));
+        // Fix: ServerboundMovePlayerRotPacket di 1.21.7-1 pakai (float yaw, float pitch, boolean onGround)
+        client.send(new ServerboundMovePlayerRotPacket(antiAfkYaw, 0f, true));
     }
 
     public void disconnect() {
